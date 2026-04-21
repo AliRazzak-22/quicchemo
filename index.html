@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الكيمياء التفاعلي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap');
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header-container {
+            text-align: center;
+            background: linear-gradient(135deg, #0052D4, #4364F7, #6FB1FC);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header-container h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5em;
+        }
+
+        .score-board {
+            font-size: 1.5em;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.2);
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 30px;
+        }
+
+        #quiz-container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .question-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease;
+            /* محاذاة النص لليسار لأن الأسئلة باللغة الإنجليزية */
+            direction: ltr; 
+            text-align: left;
+        }
+
+        .question-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        .question-number {
+            font-size: 0.9em;
+            color: #777;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px 20px;
+            font-size: 1.05em;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: #333;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e2e6ea;
+            border-color: #dae0e5;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            display: none;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .feedback.correct-text { color: #28a745; display: block; }
+        .feedback.wrong-text { color: #dc3545; display: block; }
+
+        @media (min-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <h1>اختبار الكيمياء</h1>
+        <div class="score-board">النتيجة: <span id="current-score">0</span> / 50</div>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <script>
+        // جميع الأسئلة المستخرجة من الملف
+        const allQuestions = [
+            { q: "Based on the structures of aromatic carboxylic acids, which of the following compounds contains both a carboxyl group (-COOH) and a hydroxyl group (-OH) attached to the benzene ring?", opts: ["Benzoic acid", "Phthalic acid", "Salicylic acid", "Terephthalic acid"], ans: 2 },
+            { q: "According to the general rules of alkyl halide reactions, which of the following pairings is correct?", opts: ["Primary (1°) alkyl halide -> SN1 mechanism", "Tertiary (3°) alkyl halide -> SN2 mechanism", "Halogen replaced by an OH group -> Elimination reaction", "Primary (1°) alkyl halide -> SN2 mechanism"], ans: 3 },
+            { q: "The ozonolysis of Propene (CH2=CH-CH3) typically produces which of the following?", opts: ["Only Formaldehyde (HCHO)", "Acetone and Formaldehyde", "Acetaldehyde and Formaldehyde", "Two molecules of Acetaldehyde"], ans: 2 },
+            { q: "Which of the following reagents is considered the 'best in lab' for converting an alcohol into an alkyl halide?", opts: ["HCl", "PCl3", "SOCl2", "PBr3"], ans: 2 },
+            { q: "Carboxylic acid functional derivatives are formed when a specific part of the carboxyl group is replaced by another group (Z). Which part is replaced?", opts: ["The entire carboxyl group (-COOH)", "The carbonyl oxygen (=O)", "The hydroxyl group (-OH)", "The acidic hydrogen only (-H)"], ans: 2 },
+            { q: "What is the correct name for the compound CH3COCH3?", opts: ["Propanone", "Dimethyl ketone", "Acetone", "All of the above"], ans: 3 },
+            { q: "Which of the following statements is strictly INCORRECT regarding alkyl halides?", opts: ["Bromine and iodine compounds are often heavier than water.", "Lower members of alkyl halides exist as gases.", "Alkyl halides are polar but insoluble in water.", "The boiling point order is: R-F > R-Cl > R-Br > R-I."], ans: 3 },
+            { q: "An unknown liquid is tested in the lab. It forms a silver mirror with Tollens' reagent (Ag+/NH3) and a red precipitate with Fehling's solution (Cu2+). The liquid is most likely:", opts: ["Acetone", "Dimethyl ketone", "Acetaldehyde", "Both a and b"], ans: 2 },
+            { q: "What is the expected product and mechanism when Ethyl bromide (CH3CH2Br) is treated with alcoholic KOH?", opts: ["Ethanol (CH3CH2OH) via a Substitution reaction.", "Ethene (CH2=CH2) via an SN2 reaction.", "Ethene (CH2=CH2) via an Elimination reaction.", "Both b and c."], ans: 2 },
+            { q: "What is the expected inorganic by-product when a nitrile (R-C≡N) is fully hydrolyzed to a carboxylic acid?", opts: ["Carbon dioxide (CO2)", "Ammonia (NH3)", "Water (H2O)", "Nitrogen gas (N2)"], ans: 1 },
+            { q: "Based on the classification of alcohols, which of the following pairings is correct?", opts: ["Ethanol -> Secondary (2°) alcohol", "Isopropanol -> Secondary (2°) alcohol", "tert-Butanol -> Primary (1°) alcohol", "Both a and b"], ans: 1 },
+            { q: "What is the fundamental structural difference between an aldehyde and a ketone?", opts: ["In aldehydes, the carbonyl carbon is attached to two carbon groups, while in ketones it is attached to hydrogen.", "Aldehydes contain a hydroxyl (-OH) group, whereas ketones contain a carbonyl (C=O) group.", "In aldehydes, the carbonyl carbon is attached to at least one hydrogen atom, whereas in ketones it is attached to two carbon groups.", "Ketones have a non-polar carbonyl group, while aldehydes have a polar one."], ans: 2 },
+            { q: "Regarding organic halogen compounds (alkyl halides), which of the following statements is correct?", opts: ["The halogen always acts as the main functional group in the naming priority.", "In tertiary (3°) alkyl halides, the halogen is bonded to a carbon attached to three hydrogens.", "The halogen acts only as a substituent and not as a main functional group.", "Benzyl chloride is classified strictly as a secondary (2°) halide."], ans: 2 },
+            { q: "Which of the following chemical behaviors is considered a distinguishing laboratory test for carboxylic acids compared to most other organic compounds?", opts: ["They form a silver mirror with Tollens' reagent.", "They dissolve in aqueous sodium bicarbonate (NaHCO3) or sodium carbonate (Na2CO3) with the evolution of CO2 gas.", "They react with water to form nitriles.", "They resist oxidation at room temperature."], ans: 1 },
+            { q: "What are the sequential products when Ethanol undergoes complete oxidation?", opts: ["Acetone -> Acetic acid", "Formaldehyde -> Formic acid", "Acetaldehyde -> Acetic acid", "It cannot be oxidized."], ans: 2 },
+            { q: "Which of the following pairings between the substituent group (Z) and the resulting carboxylic acid derivative is strictly INCORRECT?", opts: ["Z = -Cl -> Acid chloride", "Z = -OOCR -> Ester", "Z = -NH2 -> Amide", "Z = -OR -> Ester"], ans: 1 },
+            { q: "Consider the reaction of tert-butyl bromide ((CH3)3CBr) with water. Which of the following statements is correct regarding this reaction?", opts: ["It proceeds via an SN2 mechanism because it happens in one step.", "It happens in two steps and involves the formation of a carbocation intermediate.", "It causes inversion of configuration due to a backside attack.", "Both a and c."], ans: 1 },
+            { q: "According to the common naming system for aldehydes, what is the correct common name for CH3CHO (which corresponds to acetic acid)?", opts: ["Ethanal", "Formaldehyde", "Acetaldehyde", "Both a and c"], ans: 2 },
+            { q: "To prepare a ketone via the ozonolysis of an alkene, the starting alkene must possess which of the following structures?", opts: ["A terminal double bond with no substituents (like Ethene).", "A monosubstituted double bond (like Propene).", "A disubstituted double bond at the same carbon (e.g., (CH3)2C=CH2).", "Alkenes cannot produce ketones under any condition."], ans: 2 },
+            { q: "Which of the following compounds contains a halogen attached to an sp² hybridized carbon, but is NOT an aryl halide?", opts: ["Benzyl chloride", "Vinyl chloride", "Fluorobenzene", "Ethyl chloride"], ans: 1 },
+            { q: "Which of the following reagents is specifically noted for providing a 'good yield' when oxidizing an aldehyde to a carboxylic acid at room temperature?", opts: ["CrO3", "Ag2O", "KMnO4", "Dilute acid"], ans: 1 },
+            { q: "What is the correct name of the major product formed when HBr is added to Propene (CH3-CH=CH2) according to Markovnikov's rule?", opts: ["1-Bromopropane", "2-Bromopropane", "Isopropyl bromide", "Both b and c"], ans: 3 },
+            { q: "What is the major product of oxidizing Methanol with a MILD oxidizing agent?", opts: ["Formic acid", "Methanal", "Formaldehyde", "Both b and c"], ans: 3 },
+            { q: "Which of the following is primarily responsible for the high boiling points and the ability of small alcohols to mix well with water?", opts: ["The non-polar nature of the carbon chain", "Hydrogen bonds formed between the molecules", "The covalent bonds between carbon and hydrogen", "Both a and c"], ans: 1 },
+            { q: "The reaction between Acetic acid (CH3COOH) and Sodium hydroxide (NaOH) yields which of the following products?", opts: ["Sodium acetate and CO2", "Sodium ethoxide and water", "Sodium acetate (CH3COO- Na+) and water", "Only Sodium acetate"], ans: 2 },
+            { q: "Which of the following pairings between the compound and its classification is strictly INCORRECT?", opts: ["Fluorobenzene -> Aryl halide", "a-chlorotoluene -> Benzyl halide", "Benzyl chloride -> Secondary (2°) halide", "Iodo acetylene -> Alkynyl halide"], ans: 2 },
+            { q: "According to the IUPAC system for naming carboxylic acids, which of the following rules is correct?", opts: ["The suffix '-oic acid' replaces the entire '-ane' ending of the corresponding alkane.", "Numbering of the carbon chain always starts from the carbon of the carboxyl group.", "The position of the carboxyl group must always be indicated by a number in the name (e.g., 1-Ethanoic acid).", "Both b and c."], ans: 1 },
+            { q: "Which of the following statements about the hydroxyl (-OH) group in alcohols is strictly INCORRECT?", opts: ["The oxygen atom is very electronegative.", "The O-H and C-O bonds are considered non-polar.", "It acts as the main functional group of alcohols.", "It allows the alcohol to dissolve many medicines."], ans: 1 },
+            { q: "Which of the following statements regarding the nucleophilic substitution reactions of alkyl halides is strictly INCORRECT?", opts: ["SN1 reactions are most common with tertiary (3°) alkyl halides.", "SN2 reactions happen in one step and do not form a carbocation.", "SN2 reactions happen in two steps and require a strong nucleophile.", "SN1 reactions work well in polar solvents like water or alcohol."], ans: 2 },
+            { q: "In the preparation of carboxylic acids via the hydrolysis of nitriles (R-C≡N), what are the necessary conditions and reagents?", opts: ["Heating with water and a dilute acid", "Reacting with Ag2O at room temperature", "Reacting with CO2 in dry ether", "Heating with a strong base only"], ans: 0 },
+            { q: "Which of the following is the correct common name for Acetophenone?", opts: ["Diphenyl ketone", "Methyl phenyl ketone", "Benzophenone", "Benzyl methyl ketone"], ans: 1 },
+            { q: "Which of the following compounds contains a halogen attached to an sp³ hybridized carbon?", opts: ["Vinyl chloride", "a-chlorotoluene", "Fluorobenzene", "Both b and c"], ans: 1 },
+            { q: "Consider the reduction of carbonyl compounds using agents like LiAlH4, NaBH4, or H2/Ni. Which of the following pairings is strictly INCORRECT?", opts: ["Aldehydes -> Primary (1°) alcohols", "Ketones -> Secondary (2°) alcohols", "Ethanal -> Ethanol", "Acetone -> 1-Propanol"], ans: 3 },
+            { q: "What is the major organic product formed when an alcohol undergoes dehydration (heated with an acid)?", opts: ["Carboxylic acid", "Alkene", "Alkane", "Ester"], ans: 1 },
+            { q: "Which of the following pairings between the chemical formula and its IUPAC name is strictly INCORRECT?", opts: ["HCOOH -> Methanoic acid", "CH3COOH -> Ethanoic acid", "CH3CH2CH2COOH -> Butyric acid", "CH3CH2COOH -> Propanoic acid"], ans: 2 },
+            { q: "Which of the following reactions requires UV light and proceeds via a Free Radical mechanism?", opts: ["CH2=CH2 + Cl2 -> CH2Cl-CH2Cl", "CH4 + Cl2 -> CH3Cl + HCl", "CH3CH2OH + HCl -> CH3CH2Cl + H2O", "CH2=CH2 + HBr -> CH3CH2Br"], ans: 1 },
+            { q: "Which of the following statements is correct regarding the carbonyl group (C=O)?", opts: ["The carbonyl carbon is sp³ hybridized with bond angles of 109.5°.", "The C=O bond is polar, making the carbon atom partially positive (C(δ+)) and prone to nucleophilic attack.", "The oxygen atom is less electronegative than the carbon atom.", "The carbon atom is partially negative (C(δ-)) and acts as a nucleophile."], ans: 1 },
+            { q: "According to the preparation methods, which of the following reactions will result in a carboxylic acid with the EXACT SAME number of carbon atoms as the starting organic compound?", opts: ["Oxidation of an aldehyde", "Reaction of a Grignard reagent with CO2", "Hydrolysis of a nitrile", "Both a and c"], ans: 3 },
+            { q: "Which mechanism is most likely to govern the substitution reaction of 2-bromo-2-methylpropane?", opts: ["SN2, because it is a primary (1°) alkyl halide.", "SN1, because it is a tertiary (3°) alkyl halide and forms a carbocation.", "SN2, because it involves a backside attack.", "Elimination, because it forms a double bond."], ans: 1 },
+            { q: "Which of the following reactions will successfully produce Acetone (Dimethyl ketone)?", opts: ["Oxidation of 1-Propanol", "Oxidation of Isopropanol", "Ozonolysis of Ethene (CH2=CH2)", "Both a and b"], ans: 1 },
+            { q: "The reaction between an alcohol and a carboxylic acid produces a compound often used in perfumes. What is the name of this reaction and its primary product?", opts: ["Oxidation -> Aldehyde", "Dehydration -> Alkene", "Esterification -> Ester", "Hydrolysis -> Ketone"], ans: 2 },
+            { q: "If the hydroxyl group (-OH) of a carboxylic acid is replaced by an amino group (-NH2), what is the class of the resulting functional derivative?", opts: ["Acid anhydride", "Ester", "Amide", "Acid chloride"], ans: 2 },
+            { q: "Regarding the physical properties and bond strength of alkyl halides, which of the following statements is correct?", opts: ["C-F has the strongest bond, hence alkyl fluorides have the highest boiling points.", "They are highly soluble in water because they are polar compounds.", "C-I has the weakest bond, yet alkyl iodides have the highest boiling points among alkyl halides of the same alkyl group.", "Both a and b."], ans: 2 },
+            { q: "Which of the following statements is correct regarding the oxidation of primary alcohols?", opts: ["Mild oxidizing agents convert them directly to carboxylic acids.", "Strong oxidants will oxidize the resulting aldehyde further into a carboxylic acid.", "They resist oxidation entirely.", "They are oxidized to ketones."], ans: 1 },
+            { q: "According to their pharmaceutical importance, alcohols are widely used as all of the following EXCEPT:", opts: ["Solvents", "Antiseptics and preservatives", "Extraction agents", "Strong oxidizing agents for drug synthesis"], ans: 3 },
+            { q: "Which of the following correctly describes the classification of carboxylic acids?", opts: ["They are classified into aliphatic (R-COOH) and aromatic (Ar-COOH) acids.", "Phthalic acid and Terephthalic acid are examples of aliphatic carboxylic acids.", "Aromatic carboxylic acids do not contain the -COOH group.", "Both a and b."], ans: 0 },
+            { q: "Which of the following correctly describes the oxidation of alcohols?", opts: ["Primary (1°) alcohols are oxidized to form ketones.", "Secondary (2°) alcohols are oxidized to form aldehydes.", "Tertiary (3°) alcohols resist oxidation easily.", "All classes of alcohols are easily oxidized to carboxylic acids."], ans: 2 },
+            { q: "If you want to prepare a carboxylic acid that contains ONE MORE carbon atom than your starting alkyl halide, which method should you use?", opts: ["Oxidation of an aldehyde", "Hydrolysis of a nitrile", "Reaction of a Grignard reagent (R-MgX) with CO2", "Both a and b"], ans: 2 },
+            { q: "What is the correct name for the compound (CH3)3CI?", opts: ["tert-butyl iodide", "2-Iodo-2-methylpropane", "Isobutyl iodide", "Both a and b"], ans: 3 },
+            { q: "Which of the following statements is strictly INCORRECT regarding aldehydes and ketones?", opts: ["Both are organic compounds containing the carbonyl group as their functional group.", "The bond angles around the carbonyl carbon in both families are approximately 120°.", "In the general formula of a ketone (R-CO-R'), one of the R groups can be a hydrogen atom.", "Oxygen pulls electron density towards itself due to its higher electronegativity."], ans: 2 },
+            { q: "Give the correct IUPAC name for the structure: CH3-CH2-CH2-CH(Cl)-CHO", opts: ["4-Chloropentanal", "2-Chloropentanal", "4-Chloropentanone", "2-Chloropentanone"], ans: 1 },
+            { q: "What is the correct name for the compound CH3CH2COOH?", opts: ["Propanoic acid", "Propionic acid", "Butanoic acid", "Both a and b"], ans: 3 },
+            { q: "How do ketones behave when treated with STRONG oxidizing agents?", opts: ["They are easily oxidized to carboxylic acids containing the same number of carbon atoms.", "The carbon-carbon (C-C) bond is cleaved (broken).", "They form a silver mirror.", "They are reduced to secondary alcohols."], ans: 1 }
+        ];
+
+        let score = 0;
+
+        // دالة لخلط المصفوفة عشوائياً
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            
+            // خلط جميع الأسئلة ثم أخذ أول 50 سؤال فقط
+            const shuffledQuestions = shuffleArray([...allQuestions]).slice(0, 50);
+
+            shuffledQuestions.forEach((qData, index) => {
+                // إنشاء كارد السؤال
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${index}`;
+
+                const qNumber = document.createElement('div');
+                qNumber.className = 'question-number';
+                qNumber.textContent = `Question ${index + 1} of 50`;
+
+                const qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.textContent = qData.q;
+
+                const optionsGrid = document.createElement('div');
+                optionsGrid.className = 'options-grid';
+
+                const feedback = document.createElement('div');
+                feedback.className = 'feedback';
+                feedback.id = `feedback-${index}`;
+
+                // إنشاء الأزرار للخيارات
+                qData.opts.forEach((optText, optIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    
+                    // إضافة الحروف (a, b, c, d)
+                    const letter = String.fromCharCode(97 + optIndex); 
+                    btn.textContent = `${letter}) ${optText}`;
+                    
+                    btn.onclick = () => checkAnswer(btn, optIndex, qData.ans, index, optionsGrid, feedback);
+                    optionsGrid.appendChild(btn);
+                });
+
+                card.appendChild(qNumber);
+                card.appendChild(qText);
+                card.appendChild(optionsGrid);
+                card.appendChild(feedback);
+                
+                container.appendChild(card);
+            });
+        }
+
+        // دالة التحقق من الإجابة
+        function checkAnswer(selectedBtn, selectedIndex, correctIndex, qIndex, gridElement, feedbackElement) {
+            const allBtns = gridElement.querySelectorAll('button');
+            
+            // تعطيل جميع الأزرار لهذا السؤال بعد الاختيار
+            allBtns.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                // إجابة صحيحة
+                selectedBtn.classList.add('correct');
+                feedbackElement.textContent = 'إجابة صحيحة! ✓';
+                feedbackElement.className = 'feedback correct-text';
+                
+                // تحديث النتيجة
+                score++;
+                document.getElementById('current-score').textContent = score;
+            } else {
+                // إجابة خاطئة
+                selectedBtn.classList.add('wrong');
+                feedbackElement.textContent = 'إجابة خاطئة! ✗';
+                feedbackElement.className = 'feedback wrong-text';
+                
+                // تظليل الإجابة الصحيحة باللون الأخضر
+                allBtns[correctIndex].classList.add('correct');
+            }
+        }
+
+        // تشغيل الدالة عند تحميل الصفحة
+        window.onload = renderQuiz;
+    </script>
+</body>
+</html>
